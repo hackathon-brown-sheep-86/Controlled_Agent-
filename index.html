@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rulebook | Your AI workspace</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-icon">R</span><span>rulebook <small>YOUR AI WORKSPACE</small></span></div>
+    <div class="local-badge"><span></span> Your key stays in this page</div>
+  </header>
+  <main class="layout">
+    <aside class="sidebar">
+      <div class="sidebar-heading"><span class="eyebrow">YOUR WORKSPACE</span><h1>Agent setup</h1><p>Give your assistant a playbook, then start a conversation.</p></div>
+      <section class="setup-section">
+        <div class="section-title"><span class="number">01</span><div><h2>Choose your model</h2><p>Pick where your answers come from.</p></div></div>
+        <label for="provider">PROVIDER</label>
+        <select id="provider"><option value="gemini">Google Gemini · API key</option><option value="openai">OpenAI · API key</option><option value="claude">Anthropic Claude · API key</option></select>
+        <label for="model">MODEL NAME</label>
+        <input id="model" type="text" value="gemini-3.8-flash" autocomplete="off">
+        <label id="key-label" for="api-key">GEMINI API KEY</label>
+        <input id="api-key" type="password" placeholder="Google AI Studio API key" autocomplete="off">
+        <p class="hint">Only kept in this page's memory; refreshing the page clears it.</p>
+        <p id="provider-help" class="provider-help"></p>
+      </section>
+      <section class="setup-section rules-section">
+        <div class="section-title"><span class="number">02</span><div><h2>Set your instructions</h2><p>Your agent's rules, in Markdown.</p></div></div>
+        <div class="file-actions"><label class="upload" for="file">↑ &nbsp; Upload .md file</label><input id="file" type="file" accept=".md,.markdown,text/markdown,text/plain"><span id="file-name">Starter rules loaded</span></div>
+        <label for="rules">EDIT YOUR RULEBOOK</label>
+        <textarea id="rules" spellcheck="false" aria-describedby="rules-help"></textarea>
+        <p id="rules-help" class="hint">Changes apply to your next message. Download your edits to keep them.</p>
+        <button id="download" class="text-button" type="button">↓ &nbsp; Download rules</button>
+      </section>
+      <div class="sidebar-foot">✳ &nbsp; Instructions guide the model; they are not guaranteed safeguards.</div>
+    </aside>
+    <section class="workspace">
+      <div class="workspace-top"><div><span class="eyebrow">CONVERSATION</span><h2>Your assistant</h2></div><button id="clear" class="clear" type="button">↻ &nbsp; New chat</button></div>
+      <div id="conversation" class="conversation" aria-live="polite">
+        <div id="welcome" class="welcome"><div class="welcome-icon">✳</div><div class="pill">READY WHEN YOU ARE</div><h2>Good thinking starts<br>with good rules.</h2><p>Your actuarial assistant is ready to help you explore ideas, work through calculations, and make sense of the details.</p><div class="suggestions"><button type="button" class="suggestion">Explain present value <span>↗</span></button><button type="button" class="suggestion">Walk me through a reserve calculation <span>↗</span></button></div></div>
+      </div>
+      <div class="composer-wrap"><div id="error" class="error" role="alert" hidden></div><form id="chat-form" class="composer"><label class="sr-only" for="prompt">Your message</label><textarea id="prompt" rows="2" placeholder="Ask your assistant anything..." required></textarea><div class="composer-bottom"><span>Answers are guided by your rulebook</span><button id="send" type="submit">Send message <span>↗</span></button></div></form><p class="disclaimer">AI can make mistakes. Independently verify calculations and professional advice.</p></div>
+    </section>
+  </main>
+</body>
+</html>
