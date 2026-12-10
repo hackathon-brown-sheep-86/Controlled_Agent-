@@ -3,8 +3,6 @@ command:
   - app.py
   - --host
   - 0.0.0.0
-  - --port
-  - DATABRICKS_APP_PORT
 health_check:
   path: /health
   timeout_seconds: 30

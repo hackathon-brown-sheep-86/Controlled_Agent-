@@ -20,7 +20,7 @@
         <label for="provider">PROVIDER</label>
         <select id="provider"><option value="gemini">Google Gemini · API key</option><option value="openai">OpenAI · API key</option><option value="claude">Anthropic Claude · API key</option></select>
         <label for="model">MODEL NAME</label>
-        <input id="model" type="text" value="gemini-3.8-flash" autocomplete="off">
+        <input id="model" type="text" value="gemini-3.6-flash" autocomplete="off">
         <label id="key-label" for="api-key">GEMINI API KEY</label>
         <input id="api-key" type="password" placeholder="Google AI Studio API key" autocomplete="off">
         <p class="hint">Only kept in this page's memory; refreshing the page clears it.</p>
@@ -29,20 +29,67 @@
       <section class="setup-section rules-section">
         <div class="section-title"><span class="number">02</span><div><h2>Set your instructions</h2><p>Your agent's rules, in Markdown.</p></div></div>
         <div class="file-actions"><label class="upload" for="file">↑ &nbsp; Upload .md file</label><input id="file" type="file" accept=".md,.markdown,text/markdown,text/plain"><span id="file-name">Starter rules loaded</span></div>
+        <div class="file-actions"><label id="guideline-upload" class="upload" for="guideline-file">↑ &nbsp; Add guideline (any format)</label><input id="guideline-file" type="file" multiple hidden></div><p id="key-warning" class="key-warning" hidden>⚠ Enter your API key in step 01 before uploading a guideline. The key is needed to draft rule suggestions from it.</p>
+        <ul id="guideline-list" class="assumption-list"></ul>
+        <div class="topic-search"><label for="topic-input">TOPIC TO DRAFT RULES FOR</label><div class="topic-row"><input id="topic-input" type="text" maxlength="120" placeholder="e.g. reserving for term assurance" autocomplete="off"><button id="topic-find" class="clear" type="button">Find sections</button></div><p class="hint">Searches the whole of every guideline above. You tick the matching sections before any rules are drafted.</p></div>
         <label for="rules">EDIT YOUR RULEBOOK</label>
         <textarea id="rules" spellcheck="false" aria-describedby="rules-help"></textarea>
+        <div class="file-actions"><button id="download" class="text-button" type="button">↓ &nbsp; Download rules</button></div>
         <p id="rules-help" class="hint">Changes apply to your next message. Download your edits to keep them.</p>
-        <button id="download" class="text-button" type="button">↓ &nbsp; Download rules</button>
       </section>
       <div class="sidebar-foot">✳ &nbsp; Instructions guide the model; they are not guaranteed safeguards.</div>
     </aside>
     <section class="workspace">
-      <div class="workspace-top"><div><span class="eyebrow">CONVERSATION</span><h2>Your assistant</h2></div><button id="clear" class="clear" type="button">↻ &nbsp; New chat</button></div>
-      <div id="conversation" class="conversation" aria-live="polite">
+      <div class="workspace-top"><div><span class="eyebrow">CONVERSATION</span><h2>Your assistant</h2></div><div class="top-actions"><button id="export-audit" class="text-button" type="button">↓ &nbsp; Audit trail (Word)</button><button id="export-steps" class="text-button" type="button">↓ &nbsp; Work steps (Word)</button><button id="export-chat" class="text-button" type="button">↓ &nbsp; Download chat</button><button id="clear" class="clear" type="button">↻ &nbsp; New chat</button></div></div>
+      <div id="status" class="status-bar waiting" role="status"><span class="status-dot" aria-hidden="true"></span><span>Checking setup…</span></div><div id="conversation" class="conversation" aria-live="polite">
         <div id="welcome" class="welcome"><div class="welcome-icon">✳</div><div class="pill">READY WHEN YOU ARE</div><h2>Good thinking starts<br>with good rules.</h2><p>Your actuarial assistant is ready to help you explore ideas, work through calculations, and make sense of the details.</p><div class="suggestions"><button type="button" class="suggestion">Explain present value <span>↗</span></button><button type="button" class="suggestion">Walk me through a reserve calculation <span>↗</span></button></div></div>
       </div>
-      <div class="composer-wrap"><div id="error" class="error" role="alert" hidden></div><form id="chat-form" class="composer"><label class="sr-only" for="prompt">Your message</label><textarea id="prompt" rows="2" placeholder="Ask your assistant anything..." required></textarea><div class="composer-bottom"><span>Answers are guided by your rulebook</span><button id="send" type="submit">Send message <span>↗</span></button></div></form><p class="disclaimer">AI can make mistakes. Independently verify calculations and professional advice.</p></div>
+      <div class="composer-wrap"><div id="error" class="error" role="alert" hidden></div><div id="queue" class="queue" hidden></div><form id="chat-form" class="composer"><label class="sr-only" for="prompt">Your message</label><div id="attachments" class="attachments" hidden></div><textarea id="prompt" rows="2" placeholder="Ask your assistant anything… (Enter sends, Shift+Enter adds a new line)"></textarea><div class="composer-bottom"><span class="composer-tools"><label class="attach-button" for="attach">📎 Attach files</label><input id="attach" type="file" multiple hidden><span>Answers are guided by your rulebook</span></span><button id="send" type="submit">Send message <span>↗</span></button></div></form><p class="disclaimer">AI can make mistakes. Independently verify calculations and professional advice.</p></div>
     </section>
   </main>
+  <dialog id="rules-dialog" class="rules-dialog" aria-labelledby="rules-dialog-title">
+    <form method="dialog" class="rules-dialog-body">
+      <h2 id="rules-dialog-title">Suggested rules from your guideline</h2>
+      <p id="rules-dialog-status" class="hint rules-status"><span id="rules-spinner" class="spinner" aria-hidden="true"></span><span id="rules-dialog-text">Reading the guideline...</span></p>
+      <label for="rules-suggestions">RECOMMENDED RULES (EDIT, REMOVE OR ADD ONE PER LINE)</label>
+      <textarea id="rules-suggestions" spellcheck="false" rows="12" disabled></textarea>
+      <div class="rules-dialog-actions">
+        <button id="rules-cancel" class="text-button" type="button" value="cancel">Cancel</button>
+        <button id="rules-retry" class="text-button" type="button" hidden>↻ &nbsp; Try again</button><button id="rules-apply" class="clear" type="button" disabled>Append to rules</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="part-dialog" class="rules-dialog" aria-labelledby="part-dialog-title">
+    <div class="rules-dialog-body">
+      <h2 id="part-dialog-title">Choose the part to use</h2>
+      <p id="part-name" class="hint"></p>
+      <p class="hint">Leave both boxes empty to use the whole guideline. Type a heading as it appears in the document (capitals don't matter), or select text in the preview to use only that.</p>
+      <label for="part-start">START AT THIS HEADING (OPTIONAL)</label>
+      <input id="part-start" type="text" maxlength="120" placeholder="e.g. 2. Reserving methodology" autocomplete="off">
+      <label for="part-end">STOP BEFORE THIS HEADING (OPTIONAL)</label>
+      <input id="part-end" type="text" maxlength="120" placeholder="e.g. 3. Reporting" autocomplete="off">
+      <label for="part-preview">PREVIEW</label>
+      <textarea id="part-preview" readonly spellcheck="false" rows="10"></textarea>
+      <p id="part-status" class="hint" role="status"></p>
+      <div class="rules-dialog-actions">
+        <button id="part-cancel" class="text-button" type="button">Cancel</button>
+        <button id="part-whole" class="text-button" type="button">Use whole guideline</button>
+        <button id="part-use" class="clear" type="button">Use this part</button>
+      </div>
+    </div>
+  </dialog>
+  <dialog id="topic-dialog" class="rules-dialog" aria-labelledby="topic-dialog-title">
+    <div class="rules-dialog-body">
+      <h2 id="topic-dialog-title">Sections about your topic</h2>
+      <p class="hint">Sections are matched by the words in your topic. Untick any that don't belong, or select all to use the whole guideline set.</p>
+      <div class="topic-tools"><button id="topic-all" class="text-button" type="button">Select all</button><button id="topic-none" class="text-button" type="button">Clear selection</button></div>
+      <ul id="topic-sections" class="topic-list"></ul>
+      <p id="topic-status" class="hint" role="status"></p>
+      <div class="rules-dialog-actions">
+        <button id="topic-cancel" class="text-button" type="button">Cancel</button>
+        <button id="topic-draft" class="clear" type="button">Draft rules from these sections</button>
+      </div>
+    </div>
+  </dialog>
 </body>
 </html>
