@@ -59,9 +59,9 @@ read from each file is kept up to 2,000,000 characters, which is about 500 pages
 - Add guideline documents in any format (`.txt`, `.md`, `.pdf`, `.docx`, `.csv`, `.xlsx`, or other
   text files) in section 02.
   Answers cite the ones they used as `G1`, `G2`, and so on. Guidelines are not cited otherwise.
-- After a guideline is added, a **Choose the part to use** window opens. Leave both heading boxes empty to use
-  the whole guideline, type a start heading and optionally a stop heading (capitals don't matter), or select
-  text in the preview to use only that. A part can be up to 40,000 characters; the window says so if it is longer.
+- After a guideline is added, a **Choose the part to use** window opens. Select text in the preview to use only
+  that, or leave it unselected to use the whole guideline. A part can be up to 40,000 characters; the window
+  says so if it is longer.
   Each guideline row also has **Make rules from a part…** for another part later.
 - The **Suggested rules** popup then asks the model to draft rules from that part (needs your API key, so
   uploading is blocked until it is entered). Edit, delete, or add lines (one per line), then **Append to rules**.

@@ -735,8 +735,6 @@ $("guideline-file").addEventListener("change", async (event) => {
 const PART_MAX_CHARS = 40000; // same limit as MAX_SUGGEST_GUIDELINE_CHARS in app.py
 const partDialog = $("part-dialog");
 const partName = $("part-name");
-const partStart = $("part-start");
-const partEnd = $("part-end");
 const partPreview = $("part-preview");
 const partStatus = $("part-status");
 const partUse = $("part-use");
@@ -744,41 +742,12 @@ const partWhole = $("part-whole");
 let partItem = null;
 let partDone = null;
 
-function escapeRegExp(text) {
-  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
-
-// Index of a heading in the guideline text, searching from a given index. A match at the start of a
-// line is preferred. Returns -1 when the heading is not found.
-function findHeading(text, heading, from) {
-  const body = heading.trim().split(/\s+/).map(escapeRegExp).join("\\s+");
-  for (const pattern of [new RegExp("^[ \\t]*" + body, "gim"), new RegExp(body, "gi")]) {
-    pattern.lastIndex = from;
-    const match = pattern.exec(text);
-    if (match) return match.index;
-  }
-  return -1;
-}
-
-// The part the chooser would use right now. Throws an Error when a typed heading can't be found.
+// The part the chooser would use right now.
 function currentPart() {
   const text = partItem.text;
   const selected = partPreview.value.slice(partPreview.selectionStart, partPreview.selectionEnd).trim();
   if (selected) return {text: selected, part: "selected text", describe: "your selected text"};
-  const start = partStart.value.trim();
-  const end = partEnd.value.trim();
-  if (!start && !end) return {text: text.trim(), part: "", describe: "the whole guideline"};
-  const from = start ? findHeading(text, start, 0) : 0;
-  if (from < 0) throw new Error("The heading \"" + start + "\" was not found in this guideline.");
-  let to = text.length;
-  if (end) {
-    to = findHeading(text, end, from + 1);
-    if (to < 0) throw new Error("The heading \"" + end + "\" was not found after the start of the part.");
-  }
-  const part = text.slice(from, to).trim();
-  if (!part) throw new Error("That part of the guideline is empty.");
-  const range = (start ? "from \"" + start + "\"" : "from the start") + " " + (end ? "to \"" + end + "\"" : "to the end");
-  return {text: part, part: range, describe: "the part " + range};
+  return {text: text.trim(), part: "", describe: "the whole guideline"};
 }
 
 // Shows what the chooser will use, or why it can't be used.
@@ -794,7 +763,7 @@ function updatePartStatus() {
   const size = choice.text.length;
   const tooLong = size > PART_MAX_CHARS;
   partStatus.textContent = tooLong
-    ? "That is " + size.toLocaleString() + " characters, over the " + PART_MAX_CHARS.toLocaleString() + " limit. Select or type a smaller part."
+    ? "That is " + size.toLocaleString() + " characters, over the " + PART_MAX_CHARS.toLocaleString() + " limit. Select a smaller part."
     : "Will use " + choice.describe + ": " + size.toLocaleString() + " characters.";
   partUse.disabled = tooLong;
 }
@@ -810,8 +779,6 @@ function finishPart(choice) {
 function choosePart(item) {
   partItem = item;
   partName.textContent = item.id + " · " + item.name + " · " + item.text.length.toLocaleString() + " characters";
-  partStart.value = "";
-  partEnd.value = "";
   partPreview.value = item.text;
   partWhole.disabled = item.text.length > PART_MAX_CHARS;
   updatePartStatus();
@@ -838,13 +805,6 @@ partDialog.addEventListener("close", () => {
   partDone = null;
   if (done) done(null);
 });
-// Typing a heading replaces any text selected in the preview, so the most recent choice is the one used.
-const headingTyped = () => {
-  partPreview.setSelectionRange(0, 0);
-  updatePartStatus();
-};
-partStart.addEventListener("input", headingTyped);
-partEnd.addEventListener("input", headingTyped);
 ["select", "keyup", "mouseup"].forEach((type) => partPreview.addEventListener(type, updatePartStatus));
 
 // ---- Rule suggestions from a guideline, reviewed in a popup before they are appended ----
